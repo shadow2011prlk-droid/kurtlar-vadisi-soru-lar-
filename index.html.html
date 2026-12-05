@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurtlar Vadisi Bilgi Yarışması</title>
+<style>
+:root{--bg:#100b0d;--panel:#211418;--wine:#641f30;--gold:#d8b477;--muted:#c7b7b2;--line:#58303a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#3a1822,#100b0d 60%);color:#f7eee8;font:16px Arial,sans-serif}
+main{max-width:1150px;margin:24px auto;padding:16px;display:grid;grid-template-columns:2fr 1fr;gap:16px}
+header{grid-column:1/-1;text-align:center;border:1px solid var(--line);background:#1a1014;padding:20px;border-radius:16px}
+h1{margin:0;color:var(--gold);letter-spacing:3px}header p{margin:8px 0 0;color:var(--muted);letter-spacing:2px}
+.card{background:linear-gradient(145deg,#24151a,#160f12);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 35px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--gold);font-weight:bold}
+.timer{font-size:28px;border:1px solid var(--gold);border-radius:50%;width:62px;height:62px;display:grid;place-items:center}
+.bar{height:7px;background:#38252b;border-radius:8px;overflow:hidden;margin:14px 0 22px}.bar span{display:block;height:100%;background:var(--gold);width:100%;transition:width .2s linear}
+.question{font-size:clamp(22px,3vw,34px);line-height:1.25;margin:12px 0 22px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{background:#2a1a20;border:1px solid #58303a;color:#fff;padding:16px;border-radius:12px;text-align:left;font-size:17px;cursor:pointer}
+.answer b{color:var(--gold);margin-right:10px}.answer:disabled{cursor:default;opacity:.85}
+.answer.correct{background:#17442f;border-color:#4eb37a}.answer.wrong{background:#55232c;border-color:#c76b75}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{background:var(--wine);border:1px solid #a34b62;color:#fff;padding:11px 15px;border-radius:9px;cursor:pointer}
+button.secondary{background:#302329;border-color:#62404b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{min-height:26px;color:var(--gold);margin-top:14px}
+aside h2{color:var(--gold);margin-top:0}.score{font-size:30px;color:var(--gold);font-weight:bold}
+ol{padding-left:24px}li{padding:8px 4px;border-bottom:1px solid #39252b;color:#f5e8e1;cursor:pointer}
+li.selected{background:#43212d;border-radius:8px}
+.formrow{display:flex;gap:8px;margin:12px 0}.formrow input{min-width:0;flex:1;background:#130d10;border:1px solid #62404b;border-radius:8px;padding:10px;color:white}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.notice{border:1px solid #76552c;background:#302316;color:#f2d8a7;padding:12px;border-radius:10px;font-size:13px;line-height:1.45;margin-top:14px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:8px auto}.answers{grid-template-columns:1fr}header{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>KURTLAR VADİSİ</h1><p>BİLGİ YARIŞMASI • KV QUIZ</p></header>
+<section class="card">
+ <div class="top"><span id="count">SORU 1 / 13</span><div class="timer" id="timer">15</div></div>
+ <div class="bar"><span id="bar"></span></div>
+ <div class="question" id="question"></div>
+ <div class="answers" id="answers"></div>
+ <div class="status" id="status"></div>
+ <div class="controls">
+  <button id="start">Yarışmayı başlat</button>
+  <button class="secondary" id="pause">Duraklat</button>
+  
+  <button class="secondary" id="reset">Baştan başlat</button>
+ </div>
+ <div class="notice">Her soru 3 dakika sürer; süre dolmadan sonraki soruya geçilmez. Bu sürüm bilgisayarda çalışan bir deneme ekranıdır. TikTok sohbetini okumaz, canlı yayına bağlanmaz ve hediye işlemi yapmaz.</div>
+</section>
+<aside class="card">
+ <h2>GÜNÜN LİDERİ</h2>
+ <div style="border:1px solid #d8b477;background:linear-gradient(135deg,#4a1b2a,#1b1115);border-radius:12px;padding:16px;margin-bottom:16px;text-align:center">
+  <div style="color:#d8b477;font-size:12px;letter-spacing:2px">EN YÜKSEK PUAN</div>
+  <div id="leaderName" style="font-size:24px;font-weight:bold;margin:8px 0">Henüz lider yok</div>
+  <div id="leaderScore" style="font-size:30px;color:#d8b477;font-weight:bold">0 KV Puan</div>
+ </div>
+ <h2>LİDERLİK TABLOSU</h2>
+ <div class="score"><span id="total">0</span> <small>Toplam KV Puan</small></div>
+ <div class="formrow"><input id="player" placeholder="Yarışmacı adı" maxlength="24"><button id="add">Ekle</button></div>
+ <ol id="leaders"><li>Henüz yarışmacı eklenmedi</li></ol>
+ <p class="small">Yarışmacı adını ekle, listeden seç ve puan ver. Kayıtlar bu tarayıcıda otomatik saklanır; aynı isim tekrar eklenmez.</p>
+ <div class="controls"><button class="secondary" id="award">Seçili yarışmacıya +100</button><button class="secondary" id="plus">+50 puan</button><button class="secondary" id="minus">−50 puan</button></div>
+ <div class="controls"><button class="secondary" id="export">Sonuçları indir (CSV)</button><button class="secondary" id="remove">Seçileni sil</button><button class="secondary" id="clear">Tüm listeyi temizle</button></div>
+ <p class="small" id="selected">Seçili yarışmacı: yok</p>
+</aside>
+</main>
+<script>
+const qs = [
+ {q:"Polat Alemdar'ın gerçek adı nedir?",a:["Ali Candan","Mehmet Karahanlı","Süleyman Çakır","Memati Baş"],c:0},
+ {q:"Süleyman Çakır'ın yakın dostlarından biri kimdir?",a:["Laz Ziya","Polat Alemdar","Testere Necmi","Kılıç"],c:1},
+ {q:"Kurtlar Konseyi'nin önemli isimlerinden biri kimdir?",a:["Laz Ziya","Abdülhey","Erdal Kömürcü","Seyfo Dayı"],c:0},
+ {q:"Polat Alemdar'ın sağ kolu kimdir?",a:["Memati Baş","Tuncay Kantarcı","Cerrahpaşalı","Kılıç"],c:0},
+ {q:"Kurtlar Vadisi'ndeki tek yasa nedir?",a:["Suskunluk Yasası","Güç Yasası","Sadakat Yasası","İntikam Yasası"],c:0},
+ {q:"Abdülhey'in diğer adı nedir?",a:["Abdülhey Çoban","Ali Candan","Memati Baş","Kılıç"],c:0},
+ {q:"Testere'yi kim yok etti?",a:["Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor"],c:null},
+ {q:"Hapiste Çakır'a kim arka çıkar?",a:["Laz Ziya","Şahin Ağa","Polat Alemdar","Kılıç"],c:1},
+ {q:"Şevko kimin adamıydı?",a:["Tombalacı Mehmet","Laz Ziya","Karahanlı","Kılıç"],c:0},
+ {q:"Halit'in kaç kardeşi vardı?",a:["Bir","İki","Üç","Dört"],c:2},
+ {q:"Karahanlı Lübnan'da kimi bombaladı?",a:["Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor"],c:null},
+ {q:"Aslan Akbey'in Polat'a verdiği görev nedir?",a:["Konsey'e sızıp örgütü içeriden çökertmek","İstanbul'dan ayrılmak","Çakır'ı bulmak","Mafya kurmak"],c:0},
+ {q:"Kılıç'ın yüzüne kim iz yaptı?",a:["Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor"],c:null}
+];
+let idx=0, remaining=180, interval=null, locked=false, running=false, selectedId=null, players=[], advanceTimeout=null;
+const STORAGE_KEY="kv_quiz_players_v2";
+try {
+ const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+ if(saved && Array.isArray(saved.players)){
+  players=saved.players.filter(p=>p && typeof p.name==="string" && typeof p.score==="number" && p.id);
+  selectedId=saved.selectedId||null;
+ }
+} catch(e) { players=[]; selectedId=null; }
+function savePlayers(){
+ try { localStorage.setItem(STORAGE_KEY,JSON.stringify({players,selectedId})); }
+ catch(e) { $("selected").textContent="Tarayıcı kaydı yapılamadı."; }
+}
+const $=id=>document.getElementById(id);
+function render(){
+ const q=qs[idx];
+ $("count").textContent=`SORU ${idx+1} / ${qs.length}`;
+ $("question").textContent=q.q;
+ $("timer").textContent=remaining;
+ $("bar").style.width=(remaining/180*100)+"%";
+ $("answers").innerHTML="";
+ q.a.forEach((a,i)=>{
+  const b=document.createElement("button"); b.className="answer";
+  b.innerHTML=`<b>${"ABCD"[i]}</b>${a}`;
+  b.disabled=q.c===null;
+  b.onclick=()=>answer(i);
+  $("answers").appendChild(b);
+ });
+ $("status").textContent=q.c===null?"Bu sorunun cevap anahtarı doğrulanmadı; puanlama kapalı.":"Cevabını seç. 3 dakika dolunca sonraki soru otomatik açılır.";
+}
+function stopClocks(){clearInterval(interval);interval=null;clearTimeout(advanceTimeout);advanceTimeout=null}
+function answer(i){
+ if(locked||qs[idx].c===null)return;
+ locked=true;
+ [...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===qs[idx].c)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ if(i===qs[idx].c){
+  $("status").textContent="Doğru cevap! Seçili yarışmacıya +100 demo puanı.";
+  const p=players.find(x=>x.id===selectedId); if(p){p.score+=100;drawPlayers()}
+ } else $("status").textContent="Yanlış cevap. Doğru seçenek yeşil gösterildi.";
+
+}
+function nextQuestion(){
+ stopClocks();
+ if(idx<qs.length-1){idx++;remaining=180;locked=false;render();if(running)startTimer()}
+ else{$("status").textContent="Yarışma tamamlandı! Baştan başlatabilirsin.";running=false;locked=true}
+}
+function startTimer(){
+ if(interval||!running||locked)return;
+ interval=setInterval(()=>{
+  remaining--; $("timer").textContent=remaining; $("bar").style.width=(remaining/180*100)+"%";
+  if(remaining<=0){
+   stopClocks();locked=true;$("status").textContent="3 dakika doldu! Sonraki soru açılıyor.";
+   [...$("answers").children].forEach(b=>b.disabled=true);
+   advanceTimeout=setTimeout(nextQuestion,1200);
+  }
+ },1000);
+}
+$("start").onclick=()=>{running=true;startTimer()};
+$("pause").onclick=()=>{running=false;stopClocks();$("status").textContent="Yarışma duraklatıldı."};
+$("reset").onclick=()=>{running=false;stopClocks();idx=0;remaining=180;locked=false;render()};
+$("add").onclick=()=>{
+ const name=$("player").value.trim(); if(!name)return;
+ if(players.some(p=>p.name.toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"))){$("selected").textContent="Bu yarışmacı zaten listede.";return}
+ const p={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name,score:0};players.push(p);selectedId=p.id;$("player").value="";savePlayers();drawPlayers();
+};
+$("player").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()});
+function drawPlayers(){
+ players.sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name,"tr"));
+ $("leaders").innerHTML="";
+ if(!players.length){$("leaders").innerHTML="<li>Henüz yarışmacı eklenmedi</li>"}
+ players.forEach((p,i)=>{
+  const li=document.createElement("li");
+  li.textContent=`${i+1}. ${p.name} — ${p.score} puan`;
+  if(p.id===selectedId)li.classList.add("selected");
+  li.onclick=()=>{selectedId=p.id;drawPlayers()};
+  $("leaders").appendChild(li);
+ });
+ $("total").textContent=players.reduce((s,p)=>s+p.score,0);
+ const leader=players[0];$("leaderName").textContent=leader?leader.name:"Henüz lider yok";
+ $("leaderScore").textContent=leader?`${leader.score} KV Puan`:"0 KV Puan";
+ const selected=players.find(p=>p.id===selectedId);
+ $("selected").textContent=selected?`Seçili yarışmacı: ${selected.name}`:"Seçili yarışmacı: yok";
+ savePlayers();
+}
+function adjustSelected(delta){
+ const p=players.find(x=>x.id===selectedId);
+ if(!p){$("selected").textContent="Önce listeden bir yarışmacı seç.";return}
+ p.score=Math.max(0,p.score+delta);drawPlayers();
+}
+$("award").onclick=()=>adjustSelected(100);
+$("plus").onclick=()=>adjustSelected(50);
+$("minus").onclick=()=>adjustSelected(-50);
+$("remove").onclick=()=>{
+ const p=players.find(x=>x.id===selectedId);
+ if(!p){$("selected").textContent="Önce bir yarışmacı seç.";return}
+ if(!confirm(`${p.name} listeden silinsin mi?`))return;
+ players=players.filter(x=>x.id!==selectedId);selectedId=null;drawPlayers();
+};
+$("clear").onclick=()=>{
+ if(!players.length)return;
+ if(!confirm("Tüm yarışmacılar ve puanları silinsin mi?"))return;
+ players=[];selectedId=null;drawPlayers();
+};
+$("export").onclick=()=>{
+ const rows=[["Sıra","Yarışmacı","KV Puan"],...players.map((p,i)=>[i+1,p.name,p.score])];
+ const csv="\\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="kurtlar-vadisi-yarisma-sonuclari.csv";a.click();URL.revokeObjectURL(url);
+};
+render();drawPlayers();
+</script>
+</body>
+</html>
