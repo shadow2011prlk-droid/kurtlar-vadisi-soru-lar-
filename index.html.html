@@ -10,6 +10,7 @@
 body{margin:0;background:radial-gradient(circle at top,#3a1822,#100b0d 60%);color:#f7eee8;font:16px Arial,sans-serif}
 main{max-width:1150px;margin:24px auto;padding:16px;display:grid;grid-template-columns:2fr 1fr;gap:16px}
 header{grid-column:1/-1;text-align:center;border:1px solid var(--line);background:#1a1014;padding:20px;border-radius:16px}
+.gift-note{display:inline-block;margin-top:14px;padding:11px 16px;border:1px solid var(--gold);border-radius:10px;background:#302316;color:#f2d8a7;font-weight:bold;letter-spacing:.5px;line-height:1.4}
 h1{margin:0;color:var(--gold);letter-spacing:3px}header p{margin:8px 0 0;color:var(--muted);letter-spacing:2px}
 .card{background:linear-gradient(145deg,#24151a,#160f12);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 35px #0006}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--gold);font-weight:bold}
@@ -30,13 +31,16 @@ ol{padding-left:24px}li{padding:8px 4px;border-bottom:1px solid #39252b;color:#f
 li.selected{background:#43212d;border-radius:8px}
 .formrow{display:flex;gap:8px;margin:12px 0}.formrow input{min-width:0;flex:1;background:#130d10;border:1px solid #62404b;border-radius:8px;padding:10px;color:white}
 .small{font-size:12px;color:var(--muted);line-height:1.5}
+.commentbox{border:1px solid var(--line);background:#1a1014;border-radius:12px;padding:14px;margin:14px 0}.commentbox h3{color:var(--gold);margin:0 0 8px}.commentbox input{width:100%;background:#130d10;border:1px solid #62404b;border-radius:8px;padding:10px;color:white;margin:5px 0}.commentbox button{margin-top:7px}
 .notice{border:1px solid #76552c;background:#302316;color:#f2d8a7;padding:12px;border-radius:10px;font-size:13px;line-height:1.45;margin-top:14px}
 @media(max-width:760px){main{grid-template-columns:1fr;margin:8px auto}.answers{grid-template-columns:1fr}header{grid-column:auto}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>KURTLAR VADİSİ</h1><p>BİLGİ YARIŞMASI • KV QUIZ</p></header>
+<header><h1>KURTLAR VADİSİ</h1><p>BİLGİ YARIŞMASI • KV QUIZ</p>
+ <div class="gift-note">🎁 HEDİYELER İSTEĞE BAĞLIDIR! DOĞRU CEVAPLARLA KV PUAN KAZAN!</div>
+</header>
 <section class="card">
  <div class="top"><span id="count">SORU 1 / 13</span><div class="timer" id="timer">15</div></div>
  <div class="bar"><span id="bar"></span></div>
@@ -49,7 +53,7 @@ li.selected{background:#43212d;border-radius:8px}
   
   <button class="secondary" id="reset">Baştan başlat</button>
  </div>
- <div class="notice">Her soru 3 dakika sürer; süre dolmadan sonraki soruya geçilmez. Bu sürüm bilgisayarda çalışan bir deneme ekranıdır. TikTok sohbetini okumaz, canlı yayına bağlanmaz ve hediye işlemi yapmaz.</div>
+ <div class="notice">Her soru 3 dakika sürer; süre dolmadan sonraki soruya geçilmez. Bu sürüm bilgisayarda çalışan bir yardımcı ekrandır. TikTok sohbetini otomatik okumaz; yorumları yönetici elle girer. Canlı yayına veya hediye sistemine bağlanmaz.</div>
 </section>
 <aside class="card">
  <h2>GÜNÜN LİDERİ</h2>
@@ -62,6 +66,14 @@ li.selected{background:#43212d;border-radius:8px}
  <div class="score"><span id="total">0</span> <small>Toplam KV Puan</small></div>
  <div class="formrow"><input id="player" placeholder="Yarışmacı adı" maxlength="24"><button id="add">Ekle</button></div>
  <ol id="leaders"><li>Henüz yarışmacı eklenmedi</li></ol>
+ <div class="commentbox">
+  <h3>TikTok yorumunu elle işle</h3>
+  <p class="small">TikTok sohbetindeki yorumu görüp kullanıcı adını ve A/B/C/D cevabını buraya yaz. Sistem doğru cevaba 100 puan ekler. TikTok'a otomatik bağlı değildir.</p>
+  <input id="commentName" placeholder="TikTok kullanıcı adı" maxlength="24">
+  <input id="commentText" placeholder="Yorum / cevap (ör. A)" maxlength="80">
+  <button id="processComment">Yorumu işle</button>
+  <p class="small" id="commentStatus" aria-live="polite">Henüz yorum işlenmedi.</p>
+ </div>
  <p class="small">Yarışmacı adını ekle, listeden seç ve puan ver. Kayıtlar bu tarayıcıda otomatik saklanır; aynı isim tekrar eklenmez.</p>
  <div class="controls"><button class="secondary" id="award">Seçili yarışmacıya +100</button><button class="secondary" id="plus">+50 puan</button><button class="secondary" id="minus">−50 puan</button></div>
  <div class="controls"><button class="secondary" id="export">Sonuçları indir (CSV)</button><button class="secondary" id="remove">Seçileni sil</button><button class="secondary" id="clear">Tüm listeyi temizle</button></div>
@@ -84,7 +96,7 @@ const qs = [
  {q:"Aslan Akbey'in Polat'a verdiği görev nedir?",a:["Konsey'e sızıp örgütü içeriden çökertmek","İstanbul'dan ayrılmak","Çakır'ı bulmak","Mafya kurmak"],c:0},
  {q:"Kılıç'ın yüzüne kim iz yaptı?",a:["Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor","Cevap anahtarı bekleniyor"],c:null}
 ];
-let idx=0, remaining=180, interval=null, locked=false, running=false, selectedId=null, players=[], advanceTimeout=null;
+let idx=0, remaining=180, interval=null, locked=false, running=false, selectedId=null, players=[], advanceTimeout=null, processedComments=new Set();
 const STORAGE_KEY="kv_quiz_players_v2";
 try {
  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
@@ -143,13 +155,30 @@ function startTimer(){
 }
 $("start").onclick=()=>{running=true;startTimer()};
 $("pause").onclick=()=>{running=false;stopClocks();$("status").textContent="Yarışma duraklatıldı."};
-$("reset").onclick=()=>{running=false;stopClocks();idx=0;remaining=180;locked=false;render()};
+$("reset").onclick=()=>{running=false;stopClocks();idx=0;remaining=180;locked=false;processedComments.clear();render()};
 $("add").onclick=()=>{
  const name=$("player").value.trim(); if(!name)return;
  if(players.some(p=>p.name.toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"))){$("selected").textContent="Bu yarışmacı zaten listede.";return}
  const p={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name,score:0};players.push(p);selectedId=p.id;$("player").value="";savePlayers();drawPlayers();
 };
 $("player").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()});
+$("processComment").onclick=()=>{
+ const name=$("commentName").value.trim().replace(/^@/,"");
+ const raw=$("commentText").value.trim().toLocaleUpperCase("tr-TR");
+ const match=raw.match(/^(?:CEVAP\s*)?([ABCD])(?:[.! ]|$)/);
+ if(!name||!match){$("commentStatus").textContent="Kullanıcı adını ve yalnızca A, B, C veya D cevabını gir.";return}
+ if(qs[idx].c===null){$("commentStatus").textContent="Bu sorunun cevap anahtarı henüz doğrulanmadı; puan verilemez.";return}
+ const answerLetter=match[1];
+ const key=idx+":"+name.toLocaleLowerCase("tr-TR");
+ if(processedComments.has(key)){$("commentStatus").textContent="Bu yarışmacının bu soru için yorumu zaten işlendi.";return}
+ let player=players.find(p=>p.name.toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"));
+ if(!player){player={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name,score:0};players.push(player)}
+ selectedId=player.id;processedComments.add(key);
+ if("ABCD".indexOf(answerLetter)===qs[idx].c){player.score+=100;$("commentStatus").textContent="Doğru cevap! "+name+" için +100 KV Puan eklendi."}
+ else{$("commentStatus").textContent="Cevap kaydedildi; bu soru için doğru değil, puan eklenmedi."}
+ $("commentName").value="";$("commentText").value="";drawPlayers();
+};
+$("commentText").addEventListener("keydown",e=>{if(e.key==="Enter")$("processComment").click()});
 function drawPlayers(){
  players.sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name,"tr"));
  $("leaders").innerHTML="";
